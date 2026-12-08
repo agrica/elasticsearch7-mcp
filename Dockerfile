@@ -30,11 +30,11 @@ WORKDIR /app
 
 # Installed by exact version rather than through corepack: the image then does
 # not depend on which pnpm shim the base tag happens to bundle.
-RUN npm install -g pnpm@11.22.0
+RUN npm install -g pnpm@11.29.0
 
 # Copied on their own so the dependency layer is only invalidated by a lockfile
 # change, not by every source edit.
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # --frozen-lockfile makes a lockfile that disagrees with package.json an error
 # instead of a silent resolution. --ignore-scripts stops the `prepare` hook from
@@ -63,9 +63,9 @@ LABEL org.opencontainers.image.source="https://github.com/agrica/elasticsearch7-
 LABEL org.opencontainers.image.description="MCP server exposing an Elasticsearch 7.x cluster over stdio"
 LABEL org.opencontainers.image.licenses="MIT"
 
-RUN npm install -g pnpm@11.22.0
+RUN npm install -g pnpm@11.29.0
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # --prod is pnpm's --omit=dev. The store is pruned in the same layer, so the
 # downloaded tarballs never reach the published image.

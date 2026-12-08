@@ -1,0 +1,8 @@
+# Security floors for transitive dev dependencies that their parents' ranges
+# would otherwise leave on a vulnerable release (vitest -> vite -> postcss).
+# find-my-way is deliberately absent: @elastic/elasticsearch-mock 1.x needs its
+# 4.x route syntax (9.x rejects `/logs-*/_mapping`), and the advisory against it
+# is an HTTP/2 server DoS — the mock only routes in memory, it serves nothing.
+overrides:
+  vite: '>=8.2.4'
+  source-map-js: '>=1.2.2'
