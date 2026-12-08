@@ -1,6 +1,8 @@
 # Weekly dependency update pull requests. They run ci.yml like any other pull
-# request — typecheck, build, tests, pack and the Docker handshake — and nothing
-# else: no secret is involved, and nothing is published until a tag is pushed.
+# request — typecheck, build, tests, pack and the Docker handshake — plus the
+# dependency review of security.yml; nothing is published until a tag is pushed.
+# Patch and minor updates merge themselves once those checks are green
+# (dependabot-auto-merge.yml); majors wait for a human.
 version: 2
 updates:
   # The npm ecosystem reads pnpm-lock.yaml, so the lockfile stays the one pnpm
@@ -23,6 +25,10 @@ updates:
       # @types/node tracks the Node major in .nvmrc and the Dockerfile; it moves
       # with them, not ahead of them.
       - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # 2.x extends BaseConnection, which only the 8.x client exports, and
+      # fails at `new Mock().getConnection()` — it moves with the client.
+      - dependency-name: '@elastic/elasticsearch-mock'
         update-types: ['version-update:semver-major']
     groups:
       # Tooling updates arrive together; runtime dependencies stay in separate

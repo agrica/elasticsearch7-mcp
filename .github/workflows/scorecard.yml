@@ -1,0 +1,41 @@
+name: OpenSSF Scorecard
+
+# Supply-chain posture (branch protection, pinned actions, token permissions,
+# vulnerabilities...), published to scorecard.dev for the README badge and
+# reported to the Security tab. Scorecard restricts what this workflow may
+# contain when publish_results is on: keep it to these steps.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write # publish_results signs with OIDC
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ossf/scorecard-action@v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scorecard-sarif
+          path: results.sarif
+          retention-days: 5
+
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: results.sarif

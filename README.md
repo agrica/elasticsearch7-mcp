@@ -1,4 +1,9 @@
 # Elasticsearch 7.x MCP Server
+[![CI](https://github.com/agrica/elasticsearch7-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agrica/elasticsearch7-mcp/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/agrica/elasticsearch7-mcp/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/agrica/elasticsearch7-mcp/actions/workflows/codeql.yml)
+[![Security](https://github.com/agrica/elasticsearch7-mcp/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/agrica/elasticsearch7-mcp/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/agrica/elasticsearch7-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/agrica/elasticsearch7-mcp)
+[![Dependabot](https://img.shields.io/badge/dependabot-enabled-025E8C?logo=dependabot)](https://github.com/agrica/elasticsearch7-mcp/security/dependabot)
 [![M8ven Live Monitored](https://m8ven.ai/badge/mcp/agrica-elasticsearch7-mcp-1yus5i)](https://m8ven.ai/mcp/agrica-elasticsearch7-mcp-1yus5i)
 
 MCP Server for connecting to your Elasticsearch cluster directly from any MCP Client (like Claude Desktop, Cursor).

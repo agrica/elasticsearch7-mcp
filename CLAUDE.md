@@ -77,7 +77,27 @@ download without a token, so this is the install path for a machine that has no
 `.github/dependabot.yml` opens weekly update pull requests for the npm dependencies
 (read from `pnpm-lock.yaml`) and the GitHub Actions. It ignores major updates of
 `@elastic/elasticsearch` — see "Elasticsearch version: 7.x, deliberately" below — and of
-`@types/node`, which moves with `.nvmrc`. Keep those two ignore rules.
+`@types/node`, which moves with `.nvmrc`, and of `@elastic/elasticsearch-mock`, whose 2.x needs the 8.x client. Keep those
+three ignore rules.
+
+**Dependabot patch and minor updates merge themselves.** `dependabot-auto-merge.yml`
+only *enables* GitHub's native auto-merge (squash) on the pull request; GitHub performs the
+merge once the `main` ruleset's required checks pass — `build`, `docker` and
+`dependency-review` — with the branch up to date with main, so two lockfile updates are
+never merged against each other untested. Majors stay manual. The ruleset lets repository
+admins bypass it, which is what keeps direct pushes to `main` working. A merge made with
+`GITHUB_TOKEN` triggers no workflow, so CI does not rerun on main after an auto-merge; the
+same commit was checked up to date on the pull request.
+
+**CVE and security scanning.** Repository settings: Dependabot alerts and security updates,
+secret scanning with push protection, private vulnerability reporting. Workflows:
+`codeql.yml` (TypeScript and the workflows themselves, `security-extended`, weekly too),
+`security.yml` (`dependency-review` fails a pull request that introduces a moderate-or-worse
+advisory — the gate; Trivy scans the lockfile and the built image, Alpine and Node runtime
+included, and reports to the Security tab without failing — the inventory) and
+`scorecard.yml` (OpenSSF Scorecard, published for the README badge; it restricts what that
+workflow may contain). `trivy-action` is pinned to a commit SHA because its tags were
+force-pushed to malicious commits in March 2026; keep it pinned.
 
 To cut a release: bump `version` in `package.json` **and** the `McpServer` version in
 `src/server.ts` (currently `0.4.1` in both — the release guard fails if they diverge),

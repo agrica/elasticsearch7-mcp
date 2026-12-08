@@ -1,0 +1,89 @@
+name: Security
+
+# Known-vulnerability (CVE) scanning, in two halves:
+#
+# - dependency-review: the gate. On a pull request it fails when the change
+#   *introduces* a dependency with a known advisory of moderate severity or
+#   worse. It is a required check of the main ruleset, so a vulnerable update is
+#   never auto-merged.
+# - trivy: the inventory. It scans the lockfile and the built Docker image —
+#   Node runtime and Alpine packages included, which Dependabot does not see —
+#   and reports to the Security tab without failing the run. It runs weekly too,
+#   because a CVE is usually published against code that has not changed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # the summary comment on a failing pull request
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: on-failure
+
+  trivy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: elasticsearch7-mcp:scan
+          platforms: linux/amd64
+          cache-from: type=gha
+
+      # Pinned to a commit, not a tag: trivy-action's tags were force-pushed to
+      # malicious commits in March 2026. Dependabot keeps the pin current.
+      - name: Scan the image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: elasticsearch7-mcp:scan
+          format: sarif
+          output: trivy-image.sarif
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH,MEDIUM
+
+      - name: Scan the repository (lockfile, Dockerfile)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          format: sarif
+          output: trivy-fs.sarif
+          severity: CRITICAL,HIGH,MEDIUM
+
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs

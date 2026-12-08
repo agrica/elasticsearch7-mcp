@@ -1,0 +1,33 @@
+name: Dependabot auto-merge
+
+# Turns on GitHub's native auto-merge for Dependabot's patch and minor updates.
+# This workflow merges nothing itself: GitHub merges the pull request once every
+# required status check of the `main` ruleset is green (CI build, the Docker
+# handshake, dependency review), and only once the branch is up to date with
+# main — so two lockfile updates are never merged against each other unchecked.
+#
+# Majors stay manual: they are the updates that change an API, and three of them
+# are ignored outright in dependabot.yml for that reason.
+#
+# A squash merge, so each update lands as one commit carrying Dependabot's own
+# message — the commit log is the release notes (see release.yml).
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'agrica/elasticsearch7-mcp'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Enable auto-merge for a patch or minor update
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
