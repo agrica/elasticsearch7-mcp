@@ -139,7 +139,7 @@ export function registerDataTools(server: McpServer, source: ClientSource): void
               try {
                 JSON.parse(JSON.stringify(val));
                 return true;
-              } catch (e) {
+              } catch {
                 return false;
               }
             },

@@ -98,7 +98,7 @@ export function createMockedClient(
 
   class RecordingConnection extends MockConnection {
     request(params: any, callback: any): any {
-      sentHeaders.push({ ...(params?.headers ?? {}) });
+      sentHeaders.push({ ...params?.headers });
       return (super.request as any)(params, callback);
     }
   }

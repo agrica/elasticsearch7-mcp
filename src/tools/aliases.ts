@@ -13,7 +13,7 @@ export async function getAliases(
   try {
     const response = await esClient.indices.getAlias<
       estypes.IndicesGetAliasResponse
-    >({ ...(index ? { index } : {}) }, { ignore: [404] });
+    >(index ? { index } : {}, { ignore: [404] });
 
     const entries = Object.entries(response.body).filter(
       ([, value]) => value && typeof value === "object" && "aliases" in value

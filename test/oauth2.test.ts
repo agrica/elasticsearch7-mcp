@@ -122,7 +122,7 @@ describe("createTokenProvider", () => {
     const posted = formOf(stub.calls[0]!);
     expect(posted.get("client_id")).toBe("mcp-elasticsearch");
     expect(posted.get("client_secret")).toBe("s3cr3t");
-    expect((stub.calls[0]?.init.headers as Record<string, string>).authorization).toBeUndefined();
+    expect((stub.calls[0]!.init.headers as Record<string, string>).authorization).toBeUndefined();
 
     stub.reply({ access_token: "tok", expires_in: 60 });
     await createTokenProvider({ ...CONFIG, authStyle: "basic" }).access();

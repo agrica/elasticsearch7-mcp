@@ -17,6 +17,7 @@ pnpm run build        # tsc + chmod +x dist/*.js
 pnpm test             # vitest run — 345 tests, mocked at the client connection layer
 pnpm run test:watch   # vitest in watch mode
 pnpm run typecheck    # tsc --strict over src, test and root files (vitest does NOT type-check)
+pnpm run lint         # oxlint, warnings fatal
 pnpm run watch        # tsc --watch
 
 # The image, as CI builds and checks it:
@@ -34,11 +35,12 @@ ES_HOST=http://localhost:9200 node scripts/smoke.mjs --write smoke-test   # also
 ES_HOST=http://localhost:9200 ES_API_KEY=your-key pnpm run inspector
 ```
 
-There is no linter and no formatter. Three layers of checking, all run in CI:
+There is no formatter. Four layers of checking, all run in CI:
 
 1. `pnpm run typecheck` — `tsc --strict`. Note the split: `pnpm run build` uses `tsconfig.json`, which covers only root files plus whatever `index.ts` reaches; `tsconfig.test.json` adds `test/**` and `src/**` explicitly. **vitest transpiles without type-checking**, so a test file's type errors are invisible until `typecheck` runs.
 2. `pnpm test` — vitest against `@elastic/elasticsearch-mock`, intercepting at the client's *connection* layer. That layer matters: the tests assert the request that actually goes on the wire, so they fail when the query DSL is not nested under `body` — a faked client object would accept it silently. Verified by mutation: removing the `body` nesting or reading `docsCount` instead of `docs.count` makes 6 tests fail.
-3. `pnpm run smoke` — the only check that talks to a real cluster; requires `pnpm run build` first, since it imports the built output.
+3. `pnpm run lint` — oxlint with its default (correctness) rules and `--deny-warnings`, over every tracked file (it honours `.gitignore`, so `dist/` is skipped). No config file: a rule worth turning off gets an `.oxlintrc.json` then, not a tolerated warning. Its first run found a literal backspace (0x08) where `test/server.test.ts` meant `\b` — a negative assertion that could never fire.
+4. `pnpm run smoke` — the only check that talks to a real cluster; requires `pnpm run build` first, since it imports the built output.
 
 ## Release & publication
 
@@ -50,7 +52,7 @@ not to npmjs.com. Two consequences that bite:
   `~/.npmrc` carrying a `read:packages` token. `README.md` spells this out.
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on every PR: `pnpm install
---frozen-lockfile --ignore-scripts`, `pnpm run typecheck`, `pnpm run build`,
+--frozen-lockfile --ignore-scripts`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run build`,
 `pnpm test`, `pnpm pack --dry-run`, then builds the Docker image and pipes an MCP
 handshake into it.
 

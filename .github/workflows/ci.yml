@@ -38,6 +38,10 @@ jobs:
       # without type-checking, so this is what keeps the tests type-safe too.
       - run: pnpm run typecheck
 
+      # oxlint's default rule set (correctness), every warning fatal: a rule
+      # that is not worth failing on is turned off, not tolerated.
+      - run: pnpm run lint
+
       - run: pnpm run build
 
       # The suite mocks at the client's Connection layer, so it fails on a wrong
